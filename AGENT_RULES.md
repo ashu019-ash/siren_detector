@@ -41,3 +41,22 @@ RULES:
 7. End with: what you built, the run command, known limitations.
 
 DATASET: ESC-50 in data/ESC-50 (not UrbanSound8K). Use the category column in meta/esc50.csv, not class numbers.
+
+
+DAY1:
+PROJECT STATUS:
+- DAY 1 DONE (committed). Files: src/{config,audio_io,preprocessing,
+  features,model}.py, scripts/{synth,prepare_data,train}.py,
+  tests/test_day1.py. Do not modify them unless I ask.
+- Models: models/baseline.joblib (RandomForest) and
+  models/siren_nn.keras (Keras). Selected on validation: keras_nn.
+  Selection is stored in models/best_model.json.
+- Real results are in reports/metrics.json. Test fold (ESC-50 fold 5,
+  56 siren windows from about 8 clips, 224 traffic windows):
+  accuracy 0.9571, precision 0.8667, recall 0.9286, F1 0.8966,
+  false-alarm rate 0.0357, confusion matrix [[216, 8], [4, 52]].
+- Training used 300 synthetic siren windows (train only). Validation and
+  test use real clips only.
+- Rule: when quoting results, read reports/metrics.json. Never retrain,
+  overwrite models or change the data split without my approval.
+- Known limit: "traffic" = car_horn, engine, train, helicopter only.
