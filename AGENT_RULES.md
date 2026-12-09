@@ -48,6 +48,7 @@ PROJECT STATUS:
 - DAY 1 DONE (committed). Files: src/{config,audio_io,preprocessing,
   features,model}.py, scripts/{synth,prepare_data,train}.py,
   tests/test_day1.py. Do not modify them unless I ask.
+
 - Models: models/baseline.joblib (RandomForest) and
   models/siren_nn.keras (Keras). Selected on validation: keras_nn.
   Selection is stored in models/best_model.json.
@@ -57,6 +58,18 @@ PROJECT STATUS:
   false-alarm rate 0.0357, confusion matrix [[216, 8], [4, 52]].
 - Training used 300 synthetic siren windows (train only). Validation and
   test use real clips only.
+
 - Rule: when quoting results, read reports/metrics.json. Never retrain,
   overwrite models or change the data split without my approval.
+
 - Known limit: "traffic" = car_horn, engine, train, helicopter only.
+
+
+- DAY2:
+PROJECT STATUS:
+  DONE (committed): src/motion.py (estimate_motion(windows, sr,
+  hop_s=HOP_S)), src/direction.py (estimate_direction(stereo, sr)),
+  src/buffers.py (FrameQueue, CircularBuffer), tests/test_day2.py.
+  19 tests pass in total. Do not modify them unless I ask.
+
+  
