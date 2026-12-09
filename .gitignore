@@ -2,3 +2,5 @@
 __pycache__/
 .DS_Store
 data/UrbanSound8K/
+data/ESC-50/
+data/processed/

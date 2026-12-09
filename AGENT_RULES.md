@@ -39,3 +39,5 @@ RULES:
 5. Never invent numbers; report only computed metrics.
 6. If a step fails twice, use the simpler fallback and tell me.
 7. End with: what you built, the run command, known limitations.
+
+DATASET: ESC-50 in data/ESC-50 (not UrbanSound8K). Use the category column in meta/esc50.csv, not class numbers.
