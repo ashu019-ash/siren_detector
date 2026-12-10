@@ -30,6 +30,16 @@ from src.config import (
 from src.features import window_features
 from src.preprocessing import preprocess
 
+# Widen negative ("traffic") class to cover indoor/ambient non-siren sounds
+# so quiet-room false positives drop without changing src/config.py.
+EXTRA_NEGATIVE_CATEGORIES: tuple[str, ...] = (
+    "vacuum_cleaner", "keyboard_typing", "mouse_click", "clock_tick",
+    "door_wood_knock", "footsteps", "wind", "rain",
+    "breathing", "coughing", "laughing", "crying_baby",
+    "clock_alarm", "church_bells", "washing_machine", "airplane",
+)
+NEGATIVE_CATEGORIES: frozenset[str] = frozenset(TRAFFIC_CATEGORIES) | frozenset(EXTRA_NEGATIVE_CATEGORIES)
+
 
 def _split_for_fold(fold: int) -> str | None:
     if fold in TRAIN_FOLDS:
@@ -59,7 +69,7 @@ def main() -> int:
             cat = row["category"].strip()
             if cat == SIREN_CATEGORY:
                 label = 1
-            elif cat in TRAFFIC_CATEGORIES:
+            elif cat in NEGATIVE_CATEGORIES:
                 label = 0
             else:
                 continue

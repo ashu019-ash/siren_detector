@@ -2,89 +2,89 @@
   "selected_model": "keras_nn",
   "dataset_counts": {
     "train": {
-      "total": 1140,
+      "total": 3828,
       "siren": 468,
-      "traffic": 672,
+      "traffic": 3360,
       "synthetic_siren": 300,
       "real_siren": 168
     },
     "val": {
-      "total": 280,
+      "total": 1176,
       "siren": 56,
-      "traffic": 224,
+      "traffic": 1120,
       "synthetic_siren": 0,
       "real_siren": 56
     },
     "test": {
-      "total": 280,
+      "total": 1176,
       "siren": 56,
-      "traffic": 224,
+      "traffic": 1120,
       "synthetic_siren": 0,
       "real_siren": 56
     }
   },
   "validation": {
     "random_forest": {
-      "accuracy": 0.9357142857142857,
-      "precision": 0.7714285714285715,
-      "recall": 0.9642857142857143,
-      "f1": 0.8571428571428571,
-      "false_alarm_rate": 0.07142857142857142,
+      "accuracy": 0.9404761904761905,
+      "precision": 0.42857142857142855,
+      "recall": 0.75,
+      "f1": 0.5454545454545454,
+      "false_alarm_rate": 0.05,
       "counts_per_class": {
-        "traffic": 224,
+        "traffic": 1120,
         "siren": 56
       },
       "confusion_matrix": [
         [
-          208,
-          16
+          1064,
+          56
         ],
         [
-          2,
-          54
+          14,
+          42
         ]
       ]
     },
     "keras_nn": {
-      "accuracy": 0.9428571428571428,
-      "precision": 0.7857142857142857,
-      "recall": 0.9821428571428571,
-      "f1": 0.873015873015873,
-      "false_alarm_rate": 0.06696428571428571,
+      "accuracy": 0.9600340136054422,
+      "precision": 0.5542168674698795,
+      "recall": 0.8214285714285714,
+      "f1": 0.6618705035971223,
+      "false_alarm_rate": 0.033035714285714286,
       "counts_per_class": {
-        "traffic": 224,
+        "traffic": 1120,
         "siren": 56
       },
       "confusion_matrix": [
         [
-          209,
-          15
+          1083,
+          37
         ],
         [
-          1,
-          55
+          10,
+          46
         ]
       ]
     }
   },
   "test": {
-    "accuracy": 0.9571428571428572,
-    "precision": 0.8666666666666667,
-    "recall": 0.9285714285714286,
-    "f1": 0.896551724137931,
-    "false_alarm_rate": 0.03571428571428571,
+    "accuracy": 0.9591836734693877,
+    "precision": 0.5740740740740741,
+    "recall": 0.5535714285714286,
+    "f1": 0.5636363636363636,
+    "false_alarm_rate": 0.020535714285714286,
     "counts_per_class": {
-      "traffic": 224,
+      "traffic": 1120,
       "siren": 56
     },
     "confusion_matrix": [
       [
-        216,
-        8
+        1097,
+        23
       ],
       [
-        4,
-        52
+        25,
+        31
       ]
     ]
   }

@@ -65,11 +65,31 @@ PROJECT STATUS:
 - Known limit: "traffic" = car_horn, engine, train, helicopter only.
 
 
-- DAY2:
-PROJECT STATUS:
-  DONE (committed): src/motion.py (estimate_motion(windows, sr,
+- DAY 2 DONE (committed): src/motion.py (estimate_motion(windows, sr,
   hop_s=HOP_S)), src/direction.py (estimate_direction(stereo, sr)),
   src/buffers.py (FrameQueue, CircularBuffer), tests/test_day2.py.
-  19 tests pass in total. Do not modify them unless I ask.
 
+  
+- DAY 3 DONE (committed): src/pipeline.py (EmergencyDetector with
+  process_stream), app/streamlit_app.py, tests/test_day3.py. Average
+  latency 26.02 ms per window.
+- LIVE MIC DONE (committed): EmergencyDetector.process_chunk and reset,
+  scripts/live_mic.py, microphone recording in app/streamlit_app.py,
+  tests/test_day3b.py. 26 tests pass.
+- Do not modify finished files unless I ask. Do not retrain or overwrite
+  models without my explicit approval for that task.
+
+RUN RULES:
+- Run tests with: pytest tests (never plain pytest, because
+  data/ESC-50/tests needs seaborn).
+- Run the dashboard with: ./.venv/bin/streamlit run app/streamlit_app.py
+- Run live mic with: python scripts/live_mic.py
+- Every new terminal needs: source .venv/bin/activate
+
+KNOWN LIMITS:
+- Laptop microphone has 1 channel, so live side is always center.
+- Clips under 3.5 s cannot report approaching or raise a warning.
+- Mono input always reports center.
+- Test siren set is small (about 8 real clips); motion and direction
+  tests are synthetic.
   
