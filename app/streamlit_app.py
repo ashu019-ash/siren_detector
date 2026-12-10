@@ -64,11 +64,9 @@ def _load_uploaded_wav(uploaded: Any) -> np.ndarray | None:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)
     if stereo.shape[1] == 0:
-        st.error("Empty audio: WAV file contains zero samples.")
-        return None
+        st.error("Empty audio: WAV file contains zero samples."); return None
     if stereo.shape[1] < int(round(WINDOW_S * SR)):
-        st.error(f"Too-short audio ({stereo.shape[1] / SR:.2f}s); at least {WINDOW_S:.1f}s required.")
-        return None
+        st.error(f"Too-short audio ({stereo.shape[1] / SR:.2f}s); at least {WINDOW_S:.1f}s required."); return None
     return stereo
 
 
@@ -80,21 +78,30 @@ def _plot_waveform_and_mel(mono: np.ndarray, sr: int) -> None:
         times = np.arange(mono.size, dtype=np.float32) / float(sr)
         ax.plot(times, mono, linewidth=0.6, color="#1f77b4")
         ax.set(title="Waveform (Mono Mix)", xlabel="Time (s)", ylabel="Amplitude")
-        fig.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
+        fig.tight_layout(); st.pyplot(fig); plt.close(fig)
 
     with col2:
-        mel = librosa.feature.melspectrogram(y=mono, sr=sr, n_mels=N_MELS)
-        mel_db = librosa.power_to_db(mel, ref=np.max)
+        mel = librosa.power_to_db(librosa.feature.melspectrogram(y=mono, sr=sr, n_mels=N_MELS), ref=np.max)
         fig, ax = plt.subplots(figsize=(6, 3))
-        img = ax.imshow(mel_db, origin="lower", aspect="auto",
-                        extent=[0.0, mono.size / float(sr), 0, N_MELS], cmap="magma")
+        img = ax.imshow(mel, origin="lower", aspect="auto", extent=[0.0, mono.size / float(sr), 0, N_MELS], cmap="magma")
         fig.colorbar(img, ax=ax, format="%+2.0f dB")
         ax.set(title="Mel Spectrogram", xlabel="Time (s)", ylabel="Mel Bin")
-        fig.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
+        fig.tight_layout(); st.pyplot(fig); plt.close(fig)
+
+
+def _handle_wav_widget(widget_file: Any, state_key: str) -> None:
+    """Decode a newly uploaded or recorded WAV widget value into session state."""
+    if widget_file is None:
+        st.session_state.pop(state_key, None)
+        return
+    file_key = f"{widget_file.name}:{widget_file.size}:{hash(widget_file.getvalue())}"
+    if st.session_state.get(state_key) != file_key:
+        st.session_state[state_key] = file_key
+        loaded = _load_uploaded_wav(widget_file)
+        if loaded is not None:
+            st.session_state["audio"] = loaded
+        else:
+            st.session_state.pop("audio", None)
 
 
 def main() -> None:
@@ -104,23 +111,17 @@ def main() -> None:
     warn_conf = st.sidebar.slider("Warning confidence threshold", 0.50, 0.99, float(WARN_CONF), 0.01)
 
     uploaded = st.file_uploader("Upload a WAV file", type=["wav"])
+    _handle_wav_widget(uploaded, "last_uploaded_key")
+    st.subheader("Record from microphone")
+    recorded = st.audio_input("Record 6 to 10 s of audio", sample_rate=SR)
+    st.caption("Note: clips under 3.5 s cannot report approaching.")
+    _handle_wav_widget(recorded, "last_recorded_key")
     if st.button("Use sample clip"):
         st.session_state["audio"] = build_sample_clip(sr=SR)
-    elif uploaded is not None:
-        file_key = f"{uploaded.name}:{uploaded.size}"
-        if st.session_state.get("last_uploaded_key") != file_key:
-            st.session_state["last_uploaded_key"] = file_key
-            loaded = _load_uploaded_wav(uploaded)
-            if loaded is not None:
-                st.session_state["audio"] = loaded
-            else:
-                st.session_state.pop("audio", None)
-    else:
-        st.session_state.pop("last_uploaded_key", None)
 
     stereo: np.ndarray | None = st.session_state.get("audio")
     if stereo is None:
-        st.info("Upload a WAV file or click 'Use sample clip' to analyze audio.")
+        st.info("Upload a WAV file, record from your microphone, or click 'Use sample clip'.")
         return
 
     detector = get_detector()
