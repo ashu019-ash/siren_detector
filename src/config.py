@@ -23,6 +23,9 @@ BAND: tuple[int, int] = (400, 3000)
 WARN_CONF: float = 0.8
 WARN_CONSEC: int = 3
 MOTION_DB_PER_S: float = 0.5
+MIN_RMS_DB: float = -50.0
+# Require k of last n windows with >= 0.6 confidence to stabilize live labels.
+SIREN_SMOOTH: tuple[int, int] = (3, 4)
 
 CLASSES: tuple[str, str] = ("traffic", "siren")
 SIREN_CATEGORY: str = "siren"

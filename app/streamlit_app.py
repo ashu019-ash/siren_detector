@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
 import sys
 import tempfile
@@ -17,10 +18,12 @@ if str(PROJECT_ROOT) not in sys.path:
     # Ensure `src` and `scripts` resolve when launched via `streamlit run`.
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.live_mic import save_calibration_from_audio
 from scripts.synth import add_noise, generate_siren
 from src.audio_io import load_stereo
-from src.config import N_MELS, SEED, SR, WARN_CONF, WINDOW_S
-from src.pipeline import EmergencyDetector
+from src.buffers import FrameQueue
+from src.config import HOP_S, N_MELS, SEED, SR, WARN_CONF, WINDOW_S
+from src.pipeline import EmergencyDetector, load_gate_db
 
 
 @st.cache_resource
@@ -75,11 +78,9 @@ def _plot_waveform_and_mel(mono: np.ndarray, sr: int) -> None:
     col1, col2 = st.columns(2)
     with col1:
         fig, ax = plt.subplots(figsize=(6, 3))
-        times = np.arange(mono.size, dtype=np.float32) / float(sr)
-        ax.plot(times, mono, linewidth=0.6, color="#1f77b4")
+        ax.plot(np.arange(mono.size, dtype=np.float32) / float(sr), mono, linewidth=0.6, color="#1f77b4")
         ax.set(title="Waveform (Mono Mix)", xlabel="Time (s)", ylabel="Amplitude")
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
-
     with col2:
         mel = librosa.power_to_db(librosa.feature.melspectrogram(y=mono, sr=sr, n_mels=N_MELS), ref=np.max)
         fig, ax = plt.subplots(figsize=(6, 3))
@@ -87,6 +88,90 @@ def _plot_waveform_and_mel(mono: np.ndarray, sr: int) -> None:
         fig.colorbar(img, ax=ax, format="%+2.0f dB")
         ax.set(title="Mel Spectrogram", xlabel="Time (s)", ylabel="Mel Bin")
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
+
+
+def _stop_live_stream() -> None:
+    """Stop and close any active sounddevice InputStream cleanly."""
+    stream = st.session_state.pop("live_stream", None)
+    if stream is not None:
+        try:
+            stream.stop(); stream.close()
+        except Exception:
+            pass
+    st.session_state["live_running"] = False
+
+
+def _open_audio_input() -> tuple[Any, int] | tuple[None, int]:
+    """Import sounddevice and validate the default input device."""
+    try:
+        import sounddevice as sd
+        dev = sd.query_devices(kind="input")
+        max_in = int(dev.get("max_input_channels", 0))
+        if max_in < 1:
+            st.error(f"Input device '{dev.get('name', 'unknown')}' has no input channels."); return None, 0
+        return sd, (2 if max_in >= 2 else 1)
+    except Exception as exc:
+        st.error(f"Microphone unavailable or permission denied: {exc}")
+        return None, 0
+
+
+def _render_live_monitor(detector: EmergencyDetector, warn_conf: float) -> None:
+    """Render live microphone controls, gate calibration, level meter, and 30 s chart."""
+    st.subheader("Live monitor")
+    b1, b2, b3 = st.columns(3)
+    if b1.button("Start", key="live_start"):
+        _stop_live_stream()
+        sd, channels = _open_audio_input()
+        if sd is not None:
+            try:
+                q = FrameQueue()
+                def _cb(indata: np.ndarray, frames: int, time_info: Any, status: Any) -> None:
+                    q.put(np.array(indata, dtype=np.float32, copy=True))
+                stream = sd.InputStream(samplerate=SR, channels=channels, dtype="float32",
+                                        blocksize=max(1, int(round(HOP_S * SR))), callback=_cb)
+                stream.start(); detector.reset()
+                st.session_state.update({"live_stream": stream, "live_queue": q, "live_latest": None,
+                                         "live_history": deque(maxlen=60), "live_running": True})
+            except Exception as exc:
+                _stop_live_stream(); st.error(f"Could not start microphone stream: {exc}")
+    if b2.button("Stop", key="live_stop"):
+        _stop_live_stream()
+    if b3.button("Calibrate (10 s)", key="live_calibrate"):
+        _stop_live_stream()
+        sd, channels = _open_audio_input()
+        if sd is not None:
+            try:
+                with st.spinner("Recording 10 s ambient noise for calibration..."):
+                    rec = sd.rec(int(round(10.0 * SR)), samplerate=SR, channels=channels, dtype="float32"); sd.wait()
+                cal = save_calibration_from_audio(rec, sr=SR)
+                st.success(f"Calibrated gate: {cal['gate_db']:.1f} dBFS (median {cal['ambient_median_db']:.1f} dBFS + 8 dB)")
+            except Exception as exc:
+                st.error(f"Calibration failed: {exc}")
+    st.caption(f"Gate: {load_gate_db():.1f} dBFS | Status: {'Running' if st.session_state.get('live_running') else 'Stopped'}")
+
+    @st.fragment(run_every=0.5)
+    def _live_panel() -> None:
+        if not st.session_state.get("live_running"): return
+        q: FrameQueue | None = st.session_state.get("live_queue")
+        while q is not None and not q.empty():
+            res = detector.process_chunk(q.get(), warn_conf=warn_conf)
+            if res is not None:
+                st.session_state["live_latest"] = res
+                st.session_state["live_history"].append({"t": res["t"], "confidence": res["confidence"]})
+        latest: dict[str, Any] | None = st.session_state.get("live_latest")
+        if latest is None:
+            st.info("Listening... waiting for initial 2.0 s window."); return
+        lvl = float(latest["level_db"])
+        st.progress(float(np.clip((lvl + 80.0) / 80.0, 0.0, 1.0)), text=f"Input level: {lvl:.1f} dBFS")
+        if latest["warning"]: st.error(f"WARNING: Emergency vehicle approaching from the {latest['side']}")
+        else: st.success("No emergency detected")
+        t1, t2, t3, t4, t5 = st.columns(5)
+        t1.metric("Label", str(latest["label"]), delta=f"smooth: {latest['smoothed_label']}", delta_color="off")
+        t2.metric("Confidence", f"{latest['confidence']:.2%}"); t3.metric("Motion", str(latest["motion"]))
+        t4.metric("Side", str(latest["side"])); t5.metric("Level", f"{lvl:.1f} dBFS")
+        hist = [h["confidence"] for h in st.session_state["live_history"] if h["t"] >= latest["t"] - 30.0]
+        if hist: st.line_chart({"confidence": hist})
+    _live_panel()
 
 
 def _handle_wav_widget(widget_file: Any, state_key: str) -> None:
@@ -109,6 +194,8 @@ def main() -> None:
     st.set_page_config(page_title="Emergency Siren Detector", layout="wide")
     st.title("Emergency Vehicle Siren Detector")
     warn_conf = st.sidebar.slider("Warning confidence threshold", 0.50, 0.99, float(WARN_CONF), 0.01)
+    _render_live_monitor(get_detector(), warn_conf)
+    st.divider()
 
     uploaded = st.file_uploader("Upload a WAV file", type=["wav"])
     _handle_wav_widget(uploaded, "last_uploaded_key")

@@ -13,11 +13,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.prepare_data import NEGATIVE_CATEGORIES
 from scripts.synth import add_noise
 from src.audio_io import load_audio, make_windows
 from src.config import (
     ESC50_AUDIO_DIR, ESC50_META, MODELS_DIR, PROCESSED_DIR, REPORTS_DIR,
-    SEED, SIREN_CATEGORY, SR, TRAFFIC_CATEGORIES, TRAIN_FOLDS,
+    SEED, SIREN_CATEGORY, SR, TRAIN_FOLDS,
 )
 from src.features import log_mel, window_features
 from src.model import (
@@ -51,7 +52,7 @@ def _augment_train_noise_mix(rng: np.random.Generator) -> tuple[np.ndarray, np.n
             if int(row["fold"]) not in TRAIN_FOLDS:
                 continue
             cat = row["category"].strip()
-            label = 1 if cat == SIREN_CATEGORY else (0 if cat in TRAFFIC_CATEGORIES else -1)
+            label = 1 if cat == SIREN_CATEGORY else (0 if cat in NEGATIVE_CATEGORIES else -1)
             if label < 0:
                 continue
             y, sr = load_audio(ESC50_AUDIO_DIR / row["filename"], target_sr=SR)
@@ -130,7 +131,9 @@ def main() -> int:
     else:
         print("Keras unavailable; keeping scikit-learn RandomForest as default.")
 
-    selected = max(val_metrics, key=lambda k: (val_metrics[k]["f1"], val_metrics[k]["accuracy"]))
+    # Select on validation only: highest F1 among models meeting false-alarm rate <= 0.05.
+    eligible = [k for k in val_metrics if val_metrics[k]["false_alarm_rate"] <= 0.05] or list(val_metrics)
+    selected = max(eligible, key=lambda k: (val_metrics[k]["f1"], val_metrics[k]["accuracy"]))
     BEST_META_PATH.write_text(json.dumps({"selected_model": selected, "validation": val_metrics}, indent=2))
     clear_model_cache()
     test_metrics = _eval_metrics(y_test, predict_proba_positive(selected, models[selected], X_test))

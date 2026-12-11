@@ -2,44 +2,44 @@
   "selected_model": "keras_nn",
   "validation": {
     "random_forest": {
-      "accuracy": 0.9404761904761905,
-      "precision": 0.42857142857142855,
-      "recall": 0.75,
-      "f1": 0.5454545454545454,
-      "false_alarm_rate": 0.05,
+      "accuracy": 0.9357142857142857,
+      "precision": 0.7714285714285715,
+      "recall": 0.9642857142857143,
+      "f1": 0.8571428571428571,
+      "false_alarm_rate": 0.07142857142857142,
       "counts_per_class": {
-        "traffic": 1120,
+        "traffic": 224,
         "siren": 56
       },
       "confusion_matrix": [
         [
-          1064,
-          56
+          208,
+          16
         ],
         [
-          14,
-          42
+          2,
+          54
         ]
       ]
     },
     "keras_nn": {
-      "accuracy": 0.9600340136054422,
-      "precision": 0.5542168674698795,
-      "recall": 0.8214285714285714,
-      "f1": 0.6618705035971223,
-      "false_alarm_rate": 0.033035714285714286,
+      "accuracy": 0.9428571428571428,
+      "precision": 0.7857142857142857,
+      "recall": 0.9821428571428571,
+      "f1": 0.873015873015873,
+      "false_alarm_rate": 0.06696428571428571,
       "counts_per_class": {
-        "traffic": 1120,
+        "traffic": 224,
         "siren": 56
       },
       "confusion_matrix": [
         [
-          1083,
-          37
+          209,
+          15
         ],
         [
-          10,
-          46
+          1,
+          55
         ]
       ]
     }

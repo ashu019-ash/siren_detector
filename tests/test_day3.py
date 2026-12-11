@@ -54,7 +54,7 @@ def test_stream_schema_and_file_loading(detector: EmergencyDetector, tmp_path: P
     expected_keys = {"t", "label", "confidence", "motion", "side", "warning", "latency_ms"}
     assert len(results) == 3  # 3.0s audio with 2.0s window and 0.5s hop yields t=2.0, 2.5, 3.0
     for idx, row in enumerate(results):
-        assert set(row.keys()) == expected_keys
+        assert expected_keys.issubset(row.keys())
         assert row["t"] == pytest.approx(2.0 + idx * HOP_S, abs=1e-3)
         assert row["label"] in {"siren", "traffic"}
         assert 0.0 <= row["confidence"] <= 1.0

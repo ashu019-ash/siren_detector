@@ -35,8 +35,7 @@ from src.preprocessing import preprocess
 EXTRA_NEGATIVE_CATEGORIES: tuple[str, ...] = (
     "vacuum_cleaner", "keyboard_typing", "mouse_click", "clock_tick",
     "door_wood_knock", "footsteps", "wind", "rain",
-    "breathing", "coughing", "laughing", "crying_baby",
-    "clock_alarm", "church_bells", "washing_machine", "airplane",
+    "breathing", "coughing", "laughing", "washing_machine", "airplane",
 )
 NEGATIVE_CATEGORIES: frozenset[str] = frozenset(TRAFFIC_CATEGORIES) | frozenset(EXTRA_NEGATIVE_CATEGORIES)
 

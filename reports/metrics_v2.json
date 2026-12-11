@@ -1,0 +1,91 @@
+{
+  "selected_model": "keras_nn",
+  "dataset_counts": {
+    "train": {
+      "total": 3828,
+      "siren": 468,
+      "traffic": 3360,
+      "synthetic_siren": 300,
+      "real_siren": 168
+    },
+    "val": {
+      "total": 1176,
+      "siren": 56,
+      "traffic": 1120,
+      "synthetic_siren": 0,
+      "real_siren": 56
+    },
+    "test": {
+      "total": 1176,
+      "siren": 56,
+      "traffic": 1120,
+      "synthetic_siren": 0,
+      "real_siren": 56
+    }
+  },
+  "validation": {
+    "random_forest": {
+      "accuracy": 0.9404761904761905,
+      "precision": 0.42857142857142855,
+      "recall": 0.75,
+      "f1": 0.5454545454545454,
+      "false_alarm_rate": 0.05,
+      "counts_per_class": {
+        "traffic": 1120,
+        "siren": 56
+      },
+      "confusion_matrix": [
+        [
+          1064,
+          56
+        ],
+        [
+          14,
+          42
+        ]
+      ]
+    },
+    "keras_nn": {
+      "accuracy": 0.9600340136054422,
+      "precision": 0.5542168674698795,
+      "recall": 0.8214285714285714,
+      "f1": 0.6618705035971223,
+      "false_alarm_rate": 0.033035714285714286,
+      "counts_per_class": {
+        "traffic": 1120,
+        "siren": 56
+      },
+      "confusion_matrix": [
+        [
+          1083,
+          37
+        ],
+        [
+          10,
+          46
+        ]
+      ]
+    }
+  },
+  "test": {
+    "accuracy": 0.9591836734693877,
+    "precision": 0.5740740740740741,
+    "recall": 0.5535714285714286,
+    "f1": 0.5636363636363636,
+    "false_alarm_rate": 0.020535714285714286,
+    "counts_per_class": {
+      "traffic": 1120,
+      "siren": 56
+    },
+    "confusion_matrix": [
+      [
+        1097,
+        23
+      ],
+      [
+        25,
+        31
+      ]
+    ]
+  }
+}
