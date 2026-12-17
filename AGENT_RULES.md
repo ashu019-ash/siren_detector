@@ -1,5 +1,4 @@
-PROJECT: Acoustic detection and direction estimation of approaching
-emergency vehicles in noisy urban traffic.
+PROJECT: Acoustic detection and direction estimation of approaching emergency vehicles in noisy urban traffic.
 
 ENVIRONMENT: macOS, Apple Silicon (MacBook Air M5). Everything lives in
 this one folder, including the virtual environment at ./.venv. Use
