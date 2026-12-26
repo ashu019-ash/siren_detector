@@ -1,0 +1,14 @@
+requirements.txt
+app/
+src/
+models/
+models_v1/
+models_v2/
+data/
+reports/
+scripts/
+tests/
+.venv/
+__pycache__/
+frontend/node_modules/
+frontend/dist/
