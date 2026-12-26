@@ -109,3 +109,4 @@ All values below are read directly from [`reports/metrics.json`](file:///Users/m
 - Support multi-channel external stereo microphones or microphone arrays for real-world directional estimation and bearing resolution.
 - Expand training and evaluation with larger, multi-city real-world emergency vehicle and urban traffic recordings.
 - Add adaptive background-noise gate tracking and Doppler pitch-shift cues to improve approaching/receding separation in fluctuating traffic.
+# siren-detector
